@@ -639,6 +639,14 @@ message BotMemoryMetadata {
     optional string disclaimer = 3;
 }
 
+message BotAvatarMetadata {
+    optional uint32 sentiment = 1;
+    optional string behaviorGraph = 2;
+    optional uint32 action = 3;
+    optional uint32 intensity = 4;
+    optional uint32 wordCount = 5;
+}
+
 message BotMemuMetadata {
     repeated BotMediaMetadata faceImages = 1;
 }
@@ -660,6 +668,7 @@ message BotMessageSharingInfo {
 }
 
 message BotMetadata {
+    optional BotAvatarMetadata avatarMetadata = 1;
     optional string personaId = 2;
     optional BotPluginMetadata pluginMetadata = 3;
     optional BotSuggestedPromptMetadata suggestedPromptMetadata = 4;
@@ -5202,6 +5211,7 @@ message SyncActionValue {
     optional ContactAction contactAction = 3;
     optional MuteAction muteAction = 4;
     optional PinAction pinAction = 5;
+    optional SecurityNotificationSetting securityNotificationSetting = 6;
     optional PushNameSetting pushNameSetting = 7;
     optional QuickReplyAction quickReplyAction = 8;
     optional RecentEmojiWeightsAction recentEmojiWeightsAction = 11;
@@ -5551,6 +5561,7 @@ message SyncActionValue {
         optional string fullName = 1;
         optional string firstName = 2;
         optional string username = 3;
+        optional bool saveOnPrimaryAddressbook = 4;
     }
     
     message LocaleSetting {
@@ -5730,6 +5741,10 @@ message SyncActionValue {
         optional int64 lastStickerSentTs = 1;
     }
     
+    message SecurityNotificationSetting {
+        optional bool showNotification = 1;
+    }
+
     message SettingsSyncAction {
         optional bool startAtLogin = 1;
         optional bool minimizeToTray = 2;
@@ -6506,6 +6521,53 @@ message WebMessageInfo {
         IDENTITY_TRUST_REVOKED = 228;
         CTWA_CONSUMER_DISCLOSURE = 230;
     }
+}
+
+message GroupHistory {
+    repeated WebMessageInfo messages = 1;
+    repeated UnCountedAssociatedMessageList uncountedAssociatedMessageLists = 2;
+    repeated WebMessageInfo commentMessages = 3;
+    repeated WebMessageInfo outOfWindowPinnedMessages = 4;
+    optional WebMessageInfo themeMessage = 5;
+}
+
+message GroupHistoryWithMessageBytes {
+    repeated WebMessageInfoWithMessageBytes messages = 1;
+    repeated UnCountedAssociatedMessageListWithMessageBytes uncountedAssociatedMessageLists = 2;
+    repeated WebMessageInfoWithMessageBytes commentMessages = 3;
+    repeated WebMessageInfoWithMessageBytes outOfWindowPinnedMessages = 4;
+    optional WebMessageInfoWithMessageBytes themeMessage = 5;
+}
+
+message UnCountedAssociatedMessageList {
+    repeated WebMessageInfo messages = 1;
+    optional MessageKey parentMessage = 2;
+    optional MessageAssociation.AssociationType associationType = 3;
+}
+
+message UnCountedAssociatedMessageListWithMessageBytes {
+    repeated WebMessageInfoWithMessageBytes messages = 1;
+    optional MessageKey parentMessage = 2;
+}
+
+message WebMessageInfoWithMessageBytes {
+    optional MessageKey key = 1;
+    optional bytes messageBytes = 2;
+}
+
+enum RekeyKeyType {
+    REKEY_KEY_AUDIO = 0;
+    REKEY_KEY_VIDEO = 1;
+    REKEY_KEY_APPDATA = 2;
+}
+
+message E2eRekeyPayload {
+    repeated RekeyKeyEntry keys = 1;
+}
+
+message RekeyKeyEntry {
+    optional RekeyKeyType type = 1;
+    optional bytes key = 2;
 }
 
 message WebNotificationsInfo {
