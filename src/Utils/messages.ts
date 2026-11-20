@@ -602,10 +602,19 @@ export const generateWAMessageContent = async (
 	} else if (hasNonNullishProperty(message, 'requestPhoneNumber')) {
 		m.requestPhoneNumberMessage = {}
 	} else if (hasNonNullishProperty(message, 'stickerPack')) {
-		// Prepare sticker pack message (3-30 stickers per WhatsApp official spec)
+		// Prepare sticker pack message (1-60 stickers)
 		options.logger?.info('Generating sticker pack message')
 
 		const stickerPackMessage = await prepareStickerPackMessage(message.stickerPack, {
+			upload: options.upload,
+			logger: options.logger
+		})
+
+		m.stickerPackMessage = stickerPackMessage
+	} else if (hasNonNullishProperty(message, 'stickers') && hasNonNullishProperty(message, 'cover')) {
+		options.logger?.info('Generating sticker pack message')
+
+		const stickerPackMessage = await prepareStickerPackMessage(message, {
 			upload: options.upload,
 			logger: options.logger
 		})

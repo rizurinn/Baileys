@@ -60,7 +60,7 @@ export type Sticker = {
  * Sticker Pack message - send a complete pack of stickers
  *
  * Follows WhatsApp official specifications:
- * - 3-30 stickers per pack (enforced)
+ * - 1-60 stickers per pack (enforced)
  * - WebP format (auto-converted)
  * - Max 100KB per static sticker, 500KB per animated (recommended, not enforced)
  * - Either all static OR all animated (recommended)
@@ -337,42 +337,17 @@ export type AnyRegularMessageContent = (
 			footer?: string
 	  }
 	| {
-			/**
-			 * Sticker Pack - Send a complete pack of stickers (3-30 stickers)
-			 *
-			 * The pack will appear in the recipient's sticker tray, similar to official sticker packs.
-			 * All stickers are automatically converted to WebP format if needed.
-			 *
-			 * @example
-			 * ```typescript
-			 * import { readFileSync } from 'fs'
-			 *
-			 * await sock.sendMessage(jid, {
-			 *   stickerPack: {
-			 *     name: 'Emoji Pack',
-			 *     publisher: 'InfiniteAPI',
-			 *     description: 'Fun emoji stickers',
-			 *     cover: readFileSync('./pack-cover.png'),
-			 *     stickers: [
-			 *       { data: readFileSync('./sticker1.webp'), emojis: ['😀'] },
-			 *       { data: readFileSync('./sticker2.png'), emojis: ['😎', '🔥'] },
-			 *       { data: { url: 'https://example.com/sticker3.webp' }, emojis: ['🎉'] }
-			 *     ]
-			 *   }
-			 * })
-			 * ```
-			 *
-			 * **Requirements:**
-			 * - `fflate` package (installed automatically)
-			 * - `sharp` package for image processing: `yarn add sharp`
-			 *
-			 * **Specifications (WhatsApp Official):**
-			 * - Minimum 3 stickers, maximum 30 per pack
-			 * - Recommended: 100KB per static sticker, 500KB per animated
-			 * - WebP format (auto-converted from PNG/JPG/etc)
-			 * - Best practice: All stickers either static OR animated, not mixed
-			 */
+			/** Send sticker pack using nested content form */
 			stickerPack: StickerPack
+	  }
+	| {
+			/** Send sticker pack using flat content form */
+			stickers: Sticker[]
+			cover: WAMediaUpload
+			name: string
+			publisher: string
+			description?: string
+			packId?: string
 	  }
 	| SharePhoneNumber
 	| RequestPhoneNumber

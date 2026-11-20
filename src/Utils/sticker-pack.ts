@@ -367,9 +367,9 @@ export const prepareStickerPackMessage = async (
 	// 1. Validações
 	const validStickers = stickers.filter((s): s is NonNullable<typeof s> => s !== null && s !== undefined)
 
-	if (validStickers.length < 3 || validStickers.length > 30) {
+	if (validStickers.length < 1 || validStickers.length > 60) {
 		throw new Boom(
-			`Sticker pack must contain between 3 and 30 valid stickers per WhatsApp official spec. ` +
+			`Sticker pack must contain between 1 and 60 valid stickers. ` +
 				`Provided: ${validStickers.length} valid stickers ` +
 				`(${stickers.length} total, ${stickers.length - validStickers.length} invalid/undefined)`,
 			{ statusCode: 400 }
@@ -505,7 +505,7 @@ export const prepareStickerPackMessage = async (
 
 			logger?.debug({ fileName, mergedEmojis, duplicateCount }, 'Duplicate sticker detected - merged metadata')
 		} else {
-			stickerData[fileName] = [new Uint8Array(webpBuffer), { level: 0 as 0 }]
+			stickerData[fileName] = [new Uint8Array(webpBuffer), { level: 0 }]
 			const metadata: proto.Message.StickerPackMessage.ISticker = {
 				fileName,
 				isAnimated,
@@ -550,7 +550,7 @@ export const prepareStickerPackMessage = async (
 			.toBuffer()
 
 		coverFileName = `${stickerPackId}.png`
-		stickerData[coverFileName] = [new Uint8Array(coverWebP), { level: 0 as 0 }]
+		stickerData[coverFileName] = [new Uint8Array(coverWebP), { level: 0 }]
 	} catch (error) {
 		throw new Boom(`Failed to process cover image: ${(error as Error).message}`, {
 			statusCode: error instanceof Boom ? error.output.statusCode : 500,
