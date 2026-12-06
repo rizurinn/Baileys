@@ -42,6 +42,7 @@ import {
 	runDetached,
 	unixTimestampSeconds
 } from '../Utils'
+import { getGroupStatusRevokeMetaNode, isGroupStatusDelete } from '../Utils/group-status'
 import { getUrlInfo } from '../Utils/link-preview'
 import { makeKeyedMutex, makeMutex } from '../Utils/make-mutex'
 import { isSameNewsletterUpload, newsletterMediaHandles } from '../Utils/newsletter-media'
@@ -1872,6 +1873,11 @@ export const makeMessagesSocket = (
 						additionalAttributes.edit = '8'
 					} else {
 						additionalAttributes.edit = '7'
+					}
+
+					// revoking a group status only lands when the stanza carries this meta node
+					if (isGroupStatusDelete(content)) {
+						additionalNodes.push(getGroupStatusRevokeMetaNode())
 					}
 				} else if (isEditMsg) {
 					additionalAttributes.edit = '1'

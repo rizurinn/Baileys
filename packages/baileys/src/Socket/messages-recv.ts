@@ -56,6 +56,7 @@ import {
 	xmppPreKey,
 	xmppSignedPreKey
 } from '../Utils'
+import { shouldDecodeStatusStanza } from '../Utils/group-status'
 import { makeLockManager } from '../Utils/lock-manager'
 import { makeOfflineNodeProcessor, type MessageType } from '../Utils/offline-node-processor'
 import { buildAckStanza } from '../Utils/stanza-ack'
@@ -2223,12 +2224,26 @@ export const makeMessagesRecvSocket = (config: SocketConfig) => {
 		}
 	}
 
+	const handleStatus = async (node: BinaryNode) => {
+		try {
+			if (shouldDecodeStatusStanza(node)) {
+				// Group status: decode, ack and upsert like a normal group message (#2903)
+				await handleMessage(node)
+			} else {
+				await sendMessageAck(node)
+			}
+		} catch (error) {
+			onUnexpectedError(error as Error, 'handling status stanza')
+		}
+	}
+
 	const offlineNodeProcessor = makeOfflineNodeProcessor(
 		new Map<MessageType, (node: BinaryNode) => Promise<void>>([
 			['message', handleMessage],
 			['call', handleCall],
 			['receipt', handleReceipt],
-			['notification', handleNotification]
+			['notification', handleNotification],
+			['status', handleStatus]
 		]),
 		{
 			isWsOpen: () => ws.isOpen,
@@ -2287,7 +2302,7 @@ export const makeMessagesRecvSocket = (config: SocketConfig) => {
 	// status@broadcast <message>. Until it is acked, the server stops delivering the
 	// offline backlog and every live message and receipt queued behind it.
 	ws.on('CB:status', async (node: BinaryNode) => {
-		await processNode('message', node, 'processing status', handleMessage)
+		await processNode('status', node, 'handling status', handleStatus)
 	})
 
 	ws.on('CB:notification', async (node: BinaryNode) => {

@@ -312,6 +312,8 @@ export type AnyMessageContent =
 	| {
 			/** Delete your message or anyone's message in a group (admin required) */
 			delete: WAMessageKey
+			/** Set when the delete targets a group status (story), so the revoke carries the group-status meta node */
+			isGroupStatus?: boolean
 	  }
 	| {
 			disappearingMessagesInChat: boolean | number
