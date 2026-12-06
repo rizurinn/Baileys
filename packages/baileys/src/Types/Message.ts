@@ -43,6 +43,45 @@ import type { ILogger } from '../Utils/logger'
 export type WAMediaPayloadURL = { url: URL | string }
 export type WAMediaPayloadStream = { stream: Readable }
 export type WAMediaUpload = Buffer | WAMediaPayloadStream | WAMediaPayloadURL
+
+/**
+ * Individual sticker in a sticker pack
+ */
+export type Sticker = {
+	/** Buffer, Stream or URL of the sticker image (WebP or Lottie/WAS format) */
+	data: WAMediaUpload
+	/** Array of emojis associated with this sticker (max 3 recommended per WhatsApp standards) */
+	emojis?: string[]
+	/** Accessibility label for screen readers (max 125 chars for static, 255 for animated) */
+	accessibilityLabel?: string
+	/** Force Lottie format detection (auto-detected if omitted) */
+	isLottie?: boolean
+}
+
+/**
+ * Sticker Pack message - send a complete pack of stickers
+ *
+ * Follows WhatsApp official specifications:
+ * - 1-60 stickers per pack (enforced)
+ * - WebP format (auto-converted)
+ * - Max 100KB per static sticker, 500KB per animated (recommended, not enforced)
+ * - Either all static OR all animated (recommended)
+ */
+export type StickerPack = {
+	/** Array of stickers (minimum 1, maximum 60) */
+	stickers: Sticker[]
+	/** Cover/tray icon for the pack (will be auto-resized to 252x252 JPEG) */
+	cover: WAMediaUpload
+	/** Pack name (max 128 characters) */
+	name: string
+	/** Publisher/author name (max 128 characters) */
+	publisher: string
+	/** Optional pack description */
+	description?: string
+	/** Optional custom pack ID (auto-generated if omitted) */
+	packId?: string
+}
+
 /** Set of message types that are supported by the library */
 export type MessageType = keyof proto.Message
 
@@ -296,6 +335,19 @@ export type AnyRegularMessageContent = (
 			businessOwnerJid?: string
 			body?: string
 			footer?: string
+	  }
+	| {
+			/** Send a sticker pack (1-60 stickers) */
+			stickerPack: StickerPack
+	  }
+	| {
+			/** Send sticker pack using flat content form */
+			stickers: Sticker[]
+			cover: WAMediaUpload
+			name: string
+			publisher: string
+			description?: string
+			packId?: string
 	  }
 	| SharePhoneNumber
 	| RequestPhoneNumber

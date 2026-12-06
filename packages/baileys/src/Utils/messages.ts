@@ -43,6 +43,7 @@ import {
 } from './messages-media'
 import { registerNewsletterMediaHandle } from './newsletter-media'
 import { shouldIncludeReportingToken } from './reporting-utils'
+import { prepareStickerPackMessage } from './sticker-pack'
 
 type ExtractByKey<T, K extends PropertyKey> = T extends Record<K, any> ? T : never
 type RequireKey<T, K extends keyof T> = T & {
@@ -633,6 +634,22 @@ export const generateWAMessageContent = async (
 		}
 	} else if (hasNonNullishProperty(message, 'requestPhoneNumber')) {
 		m.requestPhoneNumberMessage = {}
+	} else if (hasNonNullishProperty(message, 'stickerPack')) {
+		// Prepare sticker pack message (1-60 stickers)
+		options.logger?.info('Generating sticker pack message')
+
+		m.stickerPackMessage = await prepareStickerPackMessage(message.stickerPack, {
+			upload: options.upload,
+			logger: options.logger
+		})
+	} else if (hasNonNullishProperty(message, 'stickers') && hasNonNullishProperty(message, 'cover')) {
+		// Flat content form: { stickers, cover, name, publisher, ... }
+		options.logger?.info('Generating sticker pack message')
+
+		m.stickerPackMessage = await prepareStickerPackMessage(message, {
+			upload: options.upload,
+			logger: options.logger
+		})
 	} else if (hasNonNullishProperty(message, 'limitSharing')) {
 		m.protocolMessage = {
 			type: proto.Message.ProtocolMessage.Type.LIMIT_SHARING,
