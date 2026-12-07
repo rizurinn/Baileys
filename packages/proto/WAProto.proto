@@ -1450,10 +1450,15 @@ message ContextInfo {
     }
     message StatusAudienceMetadata {
         optional AudienceType audienceType = 1;
+        optional string listName = 2;
+        optional string listEmoji = 3;
         enum AudienceType {
             UNKNOWN = 0;
             CLOSE_FRIENDS = 1;
+            CUSTOM_LIST = 2;
+            ORG = 3;
         }
+        optional string orgId = 4;
     }
 
     enum StatusSourceType {
@@ -2126,6 +2131,7 @@ message Message {
     optional EncCommentMessage encCommentMessage = 71;
     optional BCallMessage bcallMessage = 72;
     optional FutureProofMessage lottieStickerMessage = 74;
+    optional FutureProofMessage audioStickerMessage = 134;
     optional EventMessage eventMessage = 75;
     optional EncEventResponseMessage encEventResponseMessage = 76;
     optional CommentMessage commentMessage = 77;
@@ -3500,6 +3506,9 @@ message Message {
         optional bool isLottie = 21;
         optional string accessibilityLabel = 22;
         optional Message.MediaKeyDomain mediaKeyDomain = 23;
+        oneof audio {
+            Message.AudioMessage audioMessage = 26;
+        }
     }
 
     message StickerPackMessage {

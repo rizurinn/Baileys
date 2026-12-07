@@ -27801,12 +27801,33 @@ export const proto = $root.proto = (() => {
             }
 
             StatusAudienceMetadata.prototype.audienceType = null;
+            StatusAudienceMetadata.prototype.listName = null;
+            StatusAudienceMetadata.prototype.listEmoji = null;
+            StatusAudienceMetadata.prototype.orgId = null;
 
             let $oneOfFields;
 
             // Virtual OneOf for proto3 optional field
             Object.defineProperty(StatusAudienceMetadata.prototype, "_audienceType", {
                 get: $util.oneOfGetter($oneOfFields = ["audienceType"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(StatusAudienceMetadata.prototype, "_listName", {
+                get: $util.oneOfGetter($oneOfFields = ["listName"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(StatusAudienceMetadata.prototype, "_listEmoji", {
+                get: $util.oneOfGetter($oneOfFields = ["listEmoji"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(StatusAudienceMetadata.prototype, "_orgId", {
+                get: $util.oneOfGetter($oneOfFields = ["orgId"]),
                 set: $util.oneOfSetter($oneOfFields)
             });
 
@@ -27823,6 +27844,12 @@ export const proto = $root.proto = (() => {
                     throw Error("max depth exceeded");
                 if (m.audienceType != null && Object.hasOwnProperty.call(m, "audienceType"))
                     w.uint32(8).int32(m.audienceType);
+                if (m.listName != null && Object.hasOwnProperty.call(m, "listName"))
+                    w.uint32(18).string(m.listName);
+                if (m.listEmoji != null && Object.hasOwnProperty.call(m, "listEmoji"))
+                    w.uint32(26).string(m.listEmoji);
+                if (m.orgId != null && Object.hasOwnProperty.call(m, "orgId"))
+                    w.uint32(34).string(m.orgId);
                 return w;
             };
 
@@ -27851,6 +27878,18 @@ export const proto = $root.proto = (() => {
                     switch (t >>> 3) {
                     case 1: {
                             m.audienceType = r.int32();
+                            break;
+                        }
+                    case 2: {
+                            m.listName = r.string();
+                            break;
+                        }
+                    case 3: {
+                            m.listEmoji = r.string();
+                            break;
+                        }
+                    case 4: {
+                            m.orgId = r.string();
                             break;
                         }
                     default:
@@ -27891,6 +27930,23 @@ export const proto = $root.proto = (() => {
                 case 1:
                     m.audienceType = 1;
                     break;
+                case "CUSTOM_LIST":
+                case 2:
+                    m.audienceType = 2;
+                    break;
+                case "ORG":
+                case 3:
+                    m.audienceType = 3;
+                    break;
+                }
+                if (d.listName != null) {
+                    m.listName = String(d.listName);
+                }
+                if (d.listEmoji != null) {
+                    m.listEmoji = String(d.listEmoji);
+                }
+                if (d.orgId != null) {
+                    m.orgId = String(d.orgId);
                 }
                 return m;
             };
@@ -27907,6 +27963,21 @@ export const proto = $root.proto = (() => {
                     d.audienceType = o.enums === String ? $root.proto.ContextInfo.StatusAudienceMetadata.AudienceType[m.audienceType] === undefined ? m.audienceType : $root.proto.ContextInfo.StatusAudienceMetadata.AudienceType[m.audienceType] : m.audienceType;
                     if (o.oneofs)
                         d._audienceType = "audienceType";
+                }
+                if (m.listName != null && Object.hasOwnProperty.call(m, "listName")) {
+                    d.listName = m.listName;
+                    if (o.oneofs)
+                        d._listName = "listName";
+                }
+                if (m.listEmoji != null && Object.hasOwnProperty.call(m, "listEmoji")) {
+                    d.listEmoji = m.listEmoji;
+                    if (o.oneofs)
+                        d._listEmoji = "listEmoji";
+                }
+                if (m.orgId != null && Object.hasOwnProperty.call(m, "orgId")) {
+                    d.orgId = m.orgId;
+                    if (o.oneofs)
+                        d._orgId = "orgId";
                 }
                 return d;
             };
@@ -27926,6 +27997,8 @@ export const proto = $root.proto = (() => {
                 const valuesById = {}, values = Object.create(valuesById);
                 values[valuesById[0] = "UNKNOWN"] = 0;
                 values[valuesById[1] = "CLOSE_FRIENDS"] = 1;
+                values[valuesById[2] = "CUSTOM_LIST"] = 2;
+                values[valuesById[3] = "ORG"] = 3;
                 return values;
             })();
 
@@ -41599,6 +41672,7 @@ export const proto = $root.proto = (() => {
         Message.prototype.encCommentMessage = null;
         Message.prototype.bcallMessage = null;
         Message.prototype.lottieStickerMessage = null;
+        Message.prototype.audioStickerMessage = null;
         Message.prototype.eventMessage = null;
         Message.prototype.encEventResponseMessage = null;
         Message.prototype.commentMessage = null;
@@ -42008,6 +42082,12 @@ export const proto = $root.proto = (() => {
         });
 
         // Virtual OneOf for proto3 optional field
+        Object.defineProperty(Message.prototype, "_audioStickerMessage", {
+            get: $util.oneOfGetter($oneOfFields = ["audioStickerMessage"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
         Object.defineProperty(Message.prototype, "_eventMessage", {
             get: $util.oneOfGetter($oneOfFields = ["eventMessage"]),
             set: $util.oneOfSetter($oneOfFields)
@@ -42406,6 +42486,8 @@ export const proto = $root.proto = (() => {
                 $root.proto.Message.NewsletterFollowerInviteMessage.encode(m.newsletterFollowerInviteMessageV2, w.uint32(906).fork(), q + 1).ldelim();
             if (m.pollResultSnapshotMessageV3 != null && Object.hasOwnProperty.call(m, "pollResultSnapshotMessageV3"))
                 $root.proto.Message.PollResultSnapshotMessage.encode(m.pollResultSnapshotMessageV3, w.uint32(922).fork(), q + 1).ldelim();
+            if (m.audioStickerMessage != null && Object.hasOwnProperty.call(m, "audioStickerMessage"))
+                $root.proto.Message.FutureProofMessage.encode(m.audioStickerMessage, w.uint32(1074).fork(), q + 1).ldelim();
             return w;
         };
 
@@ -42678,6 +42760,10 @@ export const proto = $root.proto = (() => {
                     }
                 case 74: {
                         m.lottieStickerMessage = $root.proto.Message.FutureProofMessage.decode(r, r.uint32(), undefined, n + 1);
+                        break;
+                    }
+                case 134: {
+                        m.audioStickerMessage = $root.proto.Message.FutureProofMessage.decode(r, r.uint32(), undefined, n + 1);
                         break;
                     }
                 case 75: {
@@ -43142,6 +43228,11 @@ export const proto = $root.proto = (() => {
                 if (!$util.isObject(d.lottieStickerMessage))
                     throw TypeError(".proto.Message.lottieStickerMessage: object expected");
                 m.lottieStickerMessage = $root.proto.Message.FutureProofMessage.fromObject(d.lottieStickerMessage, n + 1);
+            }
+            if (d.audioStickerMessage != null) {
+                if (!$util.isObject(d.audioStickerMessage))
+                    throw TypeError(".proto.Message.audioStickerMessage: object expected");
+                m.audioStickerMessage = $root.proto.Message.FutureProofMessage.fromObject(d.audioStickerMessage, n + 1);
             }
             if (d.eventMessage != null) {
                 if (!$util.isObject(d.eventMessage))
@@ -43793,6 +43884,11 @@ export const proto = $root.proto = (() => {
                 d.pollResultSnapshotMessageV3 = $root.proto.Message.PollResultSnapshotMessage.toObject(m.pollResultSnapshotMessageV3, o, q + 1);
                 if (o.oneofs)
                     d._pollResultSnapshotMessageV3 = "pollResultSnapshotMessageV3";
+            }
+            if (m.audioStickerMessage != null && Object.hasOwnProperty.call(m, "audioStickerMessage")) {
+                d.audioStickerMessage = $root.proto.Message.FutureProofMessage.toObject(m.audioStickerMessage, o, q + 1);
+                if (o.oneofs)
+                    d._audioStickerMessage = "audioStickerMessage";
             }
             return d;
         };
@@ -73273,6 +73369,7 @@ export const proto = $root.proto = (() => {
             StickerMessage.prototype.isLottie = null;
             StickerMessage.prototype.accessibilityLabel = null;
             StickerMessage.prototype.mediaKeyDomain = null;
+            StickerMessage.prototype.audioMessage = null;
 
             let $oneOfFields;
 
@@ -73402,6 +73499,11 @@ export const proto = $root.proto = (() => {
                 set: $util.oneOfSetter($oneOfFields)
             });
 
+            Object.defineProperty(StickerMessage.prototype, "audio", {
+                get: $util.oneOfGetter($oneOfFields = ["audioMessage"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
             StickerMessage.create = function create(properties) {
                 return new StickerMessage(properties);
             };
@@ -73455,6 +73557,8 @@ export const proto = $root.proto = (() => {
                     w.uint32(178).string(m.accessibilityLabel);
                 if (m.mediaKeyDomain != null && Object.hasOwnProperty.call(m, "mediaKeyDomain"))
                     w.uint32(184).int32(m.mediaKeyDomain);
+                if (m.audioMessage != null && Object.hasOwnProperty.call(m, "audioMessage"))
+                    $root.proto.Message.AudioMessage.encode(m.audioMessage, w.uint32(210).fork(), q + 1).ldelim();
                 return w;
             };
 
@@ -73563,6 +73667,10 @@ export const proto = $root.proto = (() => {
                         }
                     case 23: {
                             m.mediaKeyDomain = r.int32();
+                            break;
+                        }
+                    case 26: {
+                            m.audioMessage = $root.proto.Message.AudioMessage.decode(r, r.uint32(), undefined, n + 1);
                             break;
                         }
                     default:
@@ -73714,6 +73822,11 @@ export const proto = $root.proto = (() => {
                     m.mediaKeyDomain = 4;
                     break;
                 }
+                if (d.audioMessage != null) {
+                    if (!$util.isObject(d.audioMessage))
+                        throw TypeError(".proto.Message.StickerMessage.audioMessage: object expected");
+                    m.audioMessage = $root.proto.Message.AudioMessage.fromObject(d.audioMessage, n + 1);
+                }
                 return m;
             };
 
@@ -73844,6 +73957,11 @@ export const proto = $root.proto = (() => {
                     d.mediaKeyDomain = o.enums === String ? $root.proto.Message.MediaKeyDomain[m.mediaKeyDomain] === undefined ? m.mediaKeyDomain : $root.proto.Message.MediaKeyDomain[m.mediaKeyDomain] : m.mediaKeyDomain;
                     if (o.oneofs)
                         d._mediaKeyDomain = "mediaKeyDomain";
+                }
+                if (m.audioMessage != null && Object.hasOwnProperty.call(m, "audioMessage")) {
+                    d.audioMessage = $root.proto.Message.AudioMessage.toObject(m.audioMessage, o, q + 1);
+                    if (o.oneofs)
+                        d.audio = "audioMessage";
                 }
                 return d;
             };
