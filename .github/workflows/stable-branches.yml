@@ -1,0 +1,99 @@
+name: Stable package branches
+
+# Builds every package and force-pushes an install-ready orphan branch:
+#   baileys-stable, baileys-core-stable, libsignal-stable, protococktail-stable
+#
+# Consumers install a branch directly with bun:
+#   bun add github:rizurinn/Baileys#baileys-stable
+#
+# The branches contain the packed package at the repository root and have
+# internal workspace dependencies rewritten to the matching -stable branch.
+
+on:
+  push:
+    branches:
+      - 7.1.x
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stable-branches-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stable:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install Rust toolchain (pinned via rust-toolchain.toml)
+        working-directory: packages/core
+        run: rustup show
+
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack
+
+      # Ubuntu's Binaryen is too old for the wasm-opt flags build-wasm.mjs uses.
+      - name: Cache Binaryen
+        id: cache-binaryen
+        uses: actions/cache@v4
+        with:
+          path: /tmp/binaryen-version_129
+          key: binaryen-129-x86_64-linux
+
+      - name: Download & verify Binaryen (wasm-opt)
+        if: steps.cache-binaryen.outputs.cache-hit != 'true'
+        env:
+          BINARYEN_VERSION: '129'
+          BINARYEN_SHA256: 50b9fa62b9abea752da92ec57e0c555fee578760cd237c40107957715d2976ba
+        run: |
+          set -euo pipefail
+          tarball="binaryen-version_${BINARYEN_VERSION}-x86_64-linux.tar.gz"
+          curl -fsSL "https://github.com/WebAssembly/binaryen/releases/download/version_${BINARYEN_VERSION}/${tarball}" -o "${tarball}"
+          echo "${BINARYEN_SHA256}  ${tarball}" | sha256sum -c -
+          tar -xzf "${tarball}" -C /tmp
+          rm -f "${tarball}"
+
+      - name: Add Binaryen to PATH
+        run: echo "/tmp/binaryen-version_129/bin" >> "$GITHUB_PATH"
+
+      - name: Install dependencies
+        env:
+          BAILEYS_CORE_SKIP_PREBUILT: '1'
+        run: bun install
+
+      - name: Build baileys-core
+        working-directory: packages/core
+        run: |
+          bun run prebuild
+          bun run build:wasm
+          bun run build:ts
+          bun run postbuild
+
+      - name: Build libsignal
+        working-directory: packages/libsignal
+        run: bun run build
+
+      - name: Generate protococktail bindings
+        working-directory: packages/proto
+        run: bun run generate
+
+      - name: Build baileys
+        working-directory: packages/baileys
+        run: bun run build
+
+      - name: Publish -stable branches
+        run: node .github/scripts/make-stable-branches.mjs
