@@ -13,6 +13,7 @@ packages/*/docs/api/
 lib
 messages*.json
 node_modules
+bun.lock
 output.csv
 Proxy
 test.ts

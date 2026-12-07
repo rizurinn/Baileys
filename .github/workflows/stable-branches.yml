@@ -75,7 +75,7 @@ jobs:
           BAILEYS_CORE_SKIP_PREBUILT: '1'
         run: |
           set -euo pipefail
-          if grep -q 'mirrors.tencentyun.com' bun.lock; then
+          if [ -f bun.lock ] && grep -q 'mirrors.tencentyun.com' bun.lock; then
             echo "::error::bun.lock contains a private registry URL; regenerate it against registry.npmjs.org"
             exit 1
           fi
